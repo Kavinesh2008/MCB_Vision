@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MCB-VISION Digital Twin</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
+</head>
+
+<body>
+
+<div class="header">
+
+    <div>
+        <h1>⚡ MCB-VISION</h1>
+
+        <p>
+            Automated MCB Test Station —
+            Digital Twin
+        </p>
+    </div>
+
+    <div class="system-status">
+
+        <span class="status-dot"></span>
+
+        SYSTEM READY
+
+    </div>
+
+</div>
+
+
+<div class="main-container">
+
+
+    <!-- ================================================= -->
+    <!-- DIGITAL TWIN -->
+    <!-- ================================================= -->
+
+    <section class="panel">
+
+        <div class="panel-title">
+
+            <span>🏭</span>
+
+            DIGITAL TWIN —
+            VIRTUAL TEST STATION
+
+        </div>
+
+
+        <div class="machine">
+
+            <!-- HIGH CURRENT SOURCE -->
+
+            <div class="component">
+
+                <div class="icon">
+                    ⚡
+                </div>
+
+                <h3>
+                    HIGH CURRENT
+                    SOURCE
+                </h3>
+
+                <div class="component-status">
+                    READY
+                </div>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- R BANK -->
+
+            <div class="component">
+
+                <div class="icon">
+                    Ω
+                </div>
+
+                <h3>
+                    R BANK
+                </h3>
+
+                <div class="component-status">
+                    CONFIGURED
+                </div>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- XL BANK -->
+
+            <div class="component">
+
+                <div class="icon">
+                    〰
+                </div>
+
+                <h3>
+                    XL BANK
+                </h3>
+
+                <div class="component-status">
+                    CONFIGURED
+                </div>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- CONTACTOR -->
+
+            <div
+                class="component contactor"
+                id="contactor">
+
+                <div class="icon">
+                    ⚡
+                </div>
+
+                <h3>
+                    K1 CONTACTOR
+                </h3>
+
+                <div
+                    class="component-status"
+                    id="contactorStatus">
+
+                    OFF
+
+                </div>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- MCB -->
+
+            <div
+                class="component mcb"
+                id="mcb">
+
+                <div class="mcb-body">
+
+                    <div class="mcb-switch"
+                         id="mcbSwitch">
+
+                        I
+
+                    </div>
+
+                    <div class="mcb-label">
+
+                        MCB
+
+                        <br>
+
+                        <span id="mcbRating">
+                            5 A
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="component-status"
+                    id="mcbStatus">
+
+                    READY
+
+                </div>
+
+            </div>
+
+
+            <div class="arrow">
+                →
+            </div>
+
+
+            <!-- ARC CHUTE -->
+
+            <div class="component">
+
+                <div class="icon">
+                    🛡️
+                </div>
+
+                <h3>
+                    ARC CHUTE
+                </h3>
+
+                <div class="component-status">
+                    READY
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- CURRENT FLOW -->
+
+        <div
+            class="current-flow"
+            id="currentFlow">
+
+            CURRENT FLOW:
+            <span>0 A</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- MACHINE PARAMETERS -->
+    <!-- ================================================= -->
+
+    <section class="panel">
+
+        <div class="panel-title">
+
+            📊 LIVE MACHINE PARAMETERS
+
+        </div>
+
+
+        <div class="metrics">
+
+            <div class="metric">
+
+                <span>
+                    CONTACTOR K1
+                </span>
+
+                <strong id="k1Value">
+                    OFF
+                </strong>
+
+            </div>
+
+
+            <div class="metric">
+
+                <span>
+                    MCB STATUS
+                </span>
+
+                <strong id="mcbValue">
+                    READY
+                </strong>
+
+            </div>
+
+
+            <div class="metric">
+
+                <span>
+                    TEST CURRENT
+                </span>
+
+                <strong id="currentValue">
+                    0 A
+                </strong>
+
+            </div>
+
+
+            <div class="metric">
+
+                <span>
+                    TRIP TIME
+                </span>
+
+                <strong id="tripValue">
+                    --
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- CONTROL -->
+    <!-- ================================================= -->
+
+    <section class="panel control-panel">
+
+        <div class="panel-title">
+
+            ⚙ TEST CONTROL
+
+        </div>
+
+
+        <div class="controls">
+
+            <label>
+                MCB Rating
+            </label>
+
+            <select id="rating">
+
+                <option value="5">
+                    5 A
+                </option>
+
+                <option value="6">
+                    6 A
+                </option>
+
+                <option value="10">
+                    10 A
+                </option>
+
+                <option value="16">
+                    16 A
+                </option>
+
+                <option value="20">
+                    20 A
+                </option>
+
+                <option value="32">
+                    32 A
+                </option>
+
+                <option value="63">
+                    63 A
+                </option>
+
+            </select>
+
+
+            <button
+                onclick="startTest()"
+                id="startButton">
+
+                ▶ START TEST
+
+            </button>
+
+
+            <button
+                onclick="resetSystem()">
+
+                ↻ RESET
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================================= -->
+    <!-- TEST SEQUENCE -->
+    <!-- ================================================= -->
+
+    <section class="panel">
+
+        <div class="panel-title">
+
+            ⚙ AUTOMATED TEST SEQUENCE
+
+        </div>
+
+
+        <div class="sequence"
+             id="sequence">
+
+            <div class="step active">
+                <span>1</span>
+                SYSTEM PRE-CHECK
+            </div>
+
+
+            <div class="step">
+                <span>2</span>
+                SAFETY INTERLOCK
+            </div>
+
+
+            <div class="step">
+                <span>3</span>
+                R / XL CONFIGURATION
+            </div>
+
+
+            <div class="step">
+                <span>4</span>
+                CONTACTOR K1 ON
+            </div>
+
+
+            <div class="step">
+                <span>5</span>
+                FAULT CURRENT
+            </div>
+
+
+            <div class="step">
+                <span>6</span>
+                DATA ACQUISITION
+            </div>
+
+
+            <div class="step">
+                <span>7</span>
+                MCB TRIP
+            </div>
+
+
+            <div class="step">
+                <span>8</span>
+                CONTACTOR OFF
+            </div>
+
+
+            <div class="step">
+                <span>9</span>
+                TEST ANALYSIS
+            </div>
+
+
+            <div class="step">
+                <span>10</span>
+                AI DIAGNOSTICS
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script src="app.js"></script>
+
+</body>
+
+</html>

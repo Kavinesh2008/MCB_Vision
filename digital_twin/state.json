@@ -1,0 +1,9 @@
+{
+    "system": "PRE-CHECK",
+    "contactor": "OFF",
+    "mcb": "READY",
+    "current": 0,
+    "trip_time": 0,
+    "rating": 16,
+    "step": 1
+}
