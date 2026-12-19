@@ -29,8 +29,10 @@ TYPES = ["B", "C", "D"]
 POLES = ["SP", "SPN", "DP", "TP", "FP"]
 SCENARIOS = ["NORMAL", "HIGH CURRENT", "DELAYED TRIP", "FAILED TRIP", "EXCESSIVE I2T", "ABNORMAL WAVEFORM"]
 TRIP_TIMES = {"NORMAL": 0.005, "HIGH CURRENT": 0.006, "DELAYED TRIP": 0.015, "FAILED TRIP": 0.09, "EXCESSIVE I2T": 0.012, "ABNORMAL WAVEFORM": 0.005}
+NAV_ITEMS = ["Overview", "Setup", "Live Test", "Analysis", "Waveform", "AI Insights", "History", "Reports"]
+DEFAULT_CONFIG = {"rating": 16, "mcb_type": "C", "poles": "SPN", "voltage": 230, "frequency": 50, "multiplier": 10, "resistance": .5, "inductance": .002, "scenario": "NORMAL"}
 
-st.set_page_config(page_title="MCB-VISION | Virtual Test Platform", page_icon="⚡", layout="wide")
+st.set_page_config(page_title="MCB-VISION | Virtual Test Platform", page_icon="⚡", layout="wide", initial_sidebar_state="collapsed")
 
 
 @st.cache_resource
@@ -43,6 +45,8 @@ def load_ai_bundle():
 def init_state():
     if "current_result" not in st.session_state:
         st.session_state.current_result = None
+    if "configuration" not in st.session_state:
+        st.session_state.configuration = DEFAULT_CONFIG.copy()
 
 
 def base_features(result):
@@ -86,19 +90,33 @@ def style_page():
     <style>
     :root{--bg:#090d12;--panel:#111a22;--panel2:#0d141a;--edge:#263440;--text:#edf3f8;--muted:#91a0ad;--orange:#ff9b32;--green:#42cc7b;--red:#ed6262;--amber:#f0b44f}
     .stApp{background:radial-gradient(ellipse at 55% -20%,#1a2a36 0%,#090d12 55%);color:var(--text)}
-    .block-container{max-width:1580px;padding-top:1.35rem;padding-bottom:2.5rem}
-    section[data-testid="stSidebar"]{background:#0c131a;border-right:1px solid #263440}
-    .brand{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #263440;padding:5px 0 17px;margin-bottom:18px}
-    .brand h1{margin:0;font-size:28px;letter-spacing:-1.2px}.brand h1 span{color:var(--orange)}
-    .brand p{margin:4px 0 0;color:var(--muted);font-size:12px}.badge{border:1px solid #3a4a56;border-radius:99px;padding:7px 11px;color:#a8b7c2;font:10px ui-monospace,monospace;letter-spacing:1px}
-    .section-title{font-size:20px;font-weight:750;letter-spacing:-.3px;margin:.25rem 0 .15rem}.section-sub{color:var(--muted);font-size:12px;margin:0 0 18px}
-    div[data-testid="stMetric"]{background:linear-gradient(150deg,#121d26,#0d141a);border:1px solid #263440;border-radius:11px;padding:14px 16px}
-    div[data-testid="stMetricLabel"]{color:#91a0ad}div[data-testid="stMetricValue"]{color:#edf3f8}
+    .block-container{max-width:1580px;padding-top:1.1rem;padding-bottom:2.5rem}
+    section[data-testid="stSidebar"]{display:none}
+    .brand{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b3945;padding:6px 0 18px;margin:0 0 14px}
+    .brand h1{margin:0;font-size:38px;letter-spacing:-1.5px}.brand h1 span{color:var(--orange)}
+    .brand p{margin:6px 0 0;color:#a8b6c1;font-size:16px}.badge{border:1px solid #3d594a;border-radius:99px;padding:9px 14px;color:#7ee0a5;font-size:12px;font-weight:750;letter-spacing:1px;background:rgba(44,137,78,.08)}
+    .section-title{font-size:28px;font-weight:780;letter-spacing:-.4px;margin:.35rem 0 .35rem}.section-sub{color:#a8b6c1;font-size:16px;margin:0 0 21px}
+    div[data-testid="stMetric"]{background:linear-gradient(150deg,#14212b,#0d151c);border:1px solid #2a3a47;border-radius:13px;padding:17px 19px}
+    div[data-testid="stMetricLabel"]{color:#a8b6c1;font-size:15px}div[data-testid="stMetricValue"]{color:#f1f5f8;font-size:30px}
+    div[data-testid="stRadio"]{margin:0 0 22px}
+    div[data-testid="stRadio"] [role="radiogroup"]{display:flex;flex-wrap:wrap;gap:7px;padding:8px;border:1px solid #263744;border-radius:12px;background:#0d151c}
+    div[data-testid="stRadio"] label{margin:0!important;padding:9px 15px!important;border:1px solid transparent;border-radius:9px;background:#111c25;min-height:42px;transition:all .18s ease}
+    div[data-testid="stRadio"] label:has(input:checked){background:linear-gradient(180deg,#ffad50,#ed8118);border-color:#ffc16e;color:#17130e}
+    div[data-testid="stRadio"] label>div:first-child{display:none}
+    div[data-testid="stRadio"] label p{font-size:15px!important;font-weight:700!important;margin:0!important}
+    div[data-testid*="Segmented"] [role="radio"][aria-checked="true"],div[data-testid*="Segmented"] [aria-checked="true"],div[data-testid*="Segmented"] [aria-selected="true"]{background:linear-gradient(180deg,#ffad50,#ed8118)!important;color:#17130e!important;border-color:#ffc16e!important;box-shadow:0 4px 14px rgba(255,155,50,.18)!important}
+    [role="radio"][aria-checked="true"],button[aria-pressed="true"]{background:linear-gradient(180deg,#ffad50,#ed8118)!important;color:#17130e!important;border-color:#ffc16e!important}
+    div[data-testid*="Segmented"] button:hover{border-color:#ffb254!important;color:#fff!important}
+    div[data-testid="stSelectbox"] label,div[data-testid="stNumberInput"] label{font-size:15px!important;color:#c3ced6!important}
+    div[data-testid="stSelectbox"] [data-baseweb="select"],div[data-testid="stNumberInput"] input{font-size:16px!important}
+    p,li{font-size:16px}
     .stButton>button,.stDownloadButton>button{border-radius:8px;border:1px solid #425461;background:linear-gradient(180deg,#17232d,#101820);color:#ecf2f6;font-weight:700;min-height:42px}
     .stButton>button:hover,.stDownloadButton>button:hover{border-color:var(--orange);color:white}
     .stButton button[kind="primary"]{background:linear-gradient(180deg,#ffad50,#ed8118);border-color:#ffad50;color:#17130e}
+    div[data-testid="stForm"] button{background:linear-gradient(180deg,#ffad50,#ed8118)!important;border:1px solid #ffbd6b!important;color:#17130e!important}
+    button[kind="primary"]{background:linear-gradient(180deg,#ffad50,#ed8118)!important;border-color:#ffbd6b!important;color:#17130e!important}
     .panel{background:linear-gradient(150deg,rgba(18,27,35,.96),rgba(12,18,24,.96));border:1px solid #263440;border-radius:12px;padding:16px 18px;margin:8px 0 14px}
-    .small-muted{color:#95a3ae;font-size:12px;line-height:1.5}.status-pass{color:#42cc7b}.status-fail{color:#ed6262}.status-warn{color:#f0b44f}
+    .small-muted{color:#a8b6c1;font-size:14px;line-height:1.55}.status-pass{color:#42cc7b}.status-fail{color:#ed6262}.status-warn{color:#f0b44f}
     div[data-testid="stDataFrame"]{border:1px solid #263440;border-radius:9px;overflow:hidden}
     </style>
     """, unsafe_allow_html=True)
@@ -117,7 +135,7 @@ def engineering_metrics(config):
 
 
 def render_overview(history, result, bundle):
-    section_heading("System overview", "Virtual short-circuit testing, engineering assessment and AI screening in one workspace.")
+    section_heading("Overview", "View station status, recent test activity, and your latest result.")
     df = pd.DataFrame(history)
     total = len(df)
     successful = int((df["Test Result"].astype(str) == "PASS").sum()) if total else 0
@@ -125,12 +143,10 @@ def render_overview(history, result, bundle):
     failures = int((df["Test Result"].astype(str) == "FAIL").sum()) if total else 0
     a, b, c, d = st.columns(4)
     a.metric("Tests recorded", total)
-    b.metric("Successful", successful)
-    c.metric("Abnormal", abnormal)
-    d.metric("Failed response", failures)
-    twin_state = result or build_machine_state({}, {"stage": "SYSTEM READY"})
-    st.markdown("<div class='panel'><b>Station readiness</b><br><span class='small-muted'>Virtual station ready · K1 open · MCB ready · Python simulation available</span></div>", unsafe_allow_html=True)
-    st.caption(f"AI screening model: {'XGBoost available' if bundle else 'Unavailable'} · Model output is advisory; the engineering workflow remains separate.")
+    b.metric("Passed", successful)
+    c.metric("Abnormal results", abnormal)
+    d.metric("Trip failures", failures)
+    st.markdown("<div class='panel'><b>Station readiness</b><br><span class='small-muted'>Ready for a test · All station components idle</span></div>", unsafe_allow_html=True)
     left, right = st.columns([1.05, 1])
     with left:
         st.markdown("#### Latest test")
@@ -151,30 +167,52 @@ def render_overview(history, result, bundle):
 
 
 def render_configuration(config, values):
-    section_heading("MCB test configuration", "Review the selected protection device and calculated series R–L test circuit before starting.")
+    section_heading("Test setup", "Choose the breaker and test conditions. Your selections are saved for the next test.")
+    with st.form("configuration_form"):
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            rating = st.selectbox("Rated current", RATINGS, index=RATINGS.index(config["rating"]), format_func=lambda x: f"{x:g} A")
+            mcb_type = st.selectbox("Breaker characteristic", TYPES, index=TYPES.index(config["mcb_type"]))
+            poles = st.selectbox("Number of poles", POLES, index=POLES.index(config["poles"]))
+        with col2:
+            voltage = st.selectbox("Test voltage", [230, 400], index=[230, 400].index(config["voltage"]), format_func=lambda x: f"{x} V")
+            frequency = st.selectbox("Frequency", [50, 60], index=[50, 60].index(config["frequency"]), format_func=lambda x: f"{x} Hz")
+            multiplier = st.selectbox("Test-current multiplier", [5, 6, 8, 10, 12], index=[5, 6, 8, 10, 12].index(config["multiplier"]))
+        with col3:
+            resistance = st.number_input("Series resistance R (Ω)", min_value=.01, max_value=10.0, value=float(config["resistance"]), step=.01, format="%.2f")
+            inductance = st.number_input("Series inductance L (H)", min_value=.0001, max_value=.1, value=float(config["inductance"]), step=.0001, format="%.4f")
+            scenario = st.selectbox("Test scenario", SCENARIOS, index=SCENARIOS.index(config["scenario"]))
+        submitted = st.form_submit_button("Save test setup", type="primary", use_container_width=True)
+    if submitted:
+        updated = {"rating": rating, "mcb_type": mcb_type, "poles": poles, "voltage": voltage, "frequency": frequency, "multiplier": multiplier, "resistance": resistance, "inductance": inductance, "scenario": scenario}
+        if updated != st.session_state.configuration:
+            st.session_state.current_result = None
+        st.session_state.configuration = updated
+        st.rerun()
+
+    config = st.session_state.configuration
+    values = engineering_metrics(config)
+    st.markdown("#### Setup summary")
     a, b, c, d = st.columns(4)
-    a.metric("Rated current", f"{config['rating']:g} A")
-    b.metric("Characteristic", config["mcb_type"])
-    c.metric("Poles", config["poles"])
-    d.metric("Voltage / frequency", f"{config['voltage']} V · {config['frequency']} Hz")
-    st.markdown("#### Electrical configuration summary")
+    a.metric("Breaker", f"{config['rating']:g} A · Type {config['mcb_type']}")
+    b.metric("Poles", config["poles"])
+    c.metric("Voltage", f"{config['voltage']} V")
+    d.metric("Power factor", f"{values['power_factor']:.2f}")
     table = pd.DataFrame([
-        ("Resistance, R", f"{config['resistance']:.4f} Ω"),
-        ("Inductance, L", f"{config['inductance']:.5f} H"),
-        ("Inductive reactance, XL = 2πfL", f"{values['reactance']:.4f} Ω"),
-        ("Impedance, Z = √(R² + XL²)", f"{values['impedance']:.4f} Ω"),
-        ("Power factor, PF = R/Z", f"{values['power_factor']:.4f}"),
-        ("Test target, Irated × M", f"{values['target_current']:.2f} A"),
-        ("Ideal peak reference, √2 × target", f"{values['peak_current']:.2f} A"),
-        ("Frequency", f"{config['frequency']} Hz"),
-        ("Selected scenario", config["scenario"]),
+        ("Test frequency", f"{config['frequency']} Hz"),
+        ("Resistance", f"{config['resistance']:.3f} Ω"),
+        ("Inductance", f"{config['inductance']:.4f} H"),
+        ("Calculated impedance", f"{values['impedance']:.3f} Ω"),
+        ("Calculated power factor", f"{values['power_factor']:.3f}"),
+        ("Test current target", f"{values['target_current']:.1f} A"),
+        ("Scenario", config["scenario"].replace("_", " ").title()),
     ], columns=["Parameter", "Configured value"])
     st.dataframe(table, use_container_width=True, hide_index=True)
     if config["resistance"] <= 0 or config["inductance"] < 0 or config["voltage"] <= 0:
         st.error("Configuration validation failed. Set positive voltage and resistance, and non-negative inductance.")
     else:
         st.success("Configuration validated for the software simulation.")
-    st.caption("Power factor is calculated from the selected R and L values; it is not entered independently.")
+    st.caption("Power factor is calculated from the selected resistance and inductance.")
 
 
 def run_and_store(config, bundle):
@@ -198,7 +236,7 @@ def run_and_store(config, bundle):
 
 
 def render_live(config, bundle):
-    section_heading("Live testing & 3D digital twin", "The simulation engine determines the waveform and event stream; the twin renders those Python results.")
+    section_heading("Live test", "Run a test and monitor the station response.")
     result = st.session_state.current_result
     if result:
         twin_config = {**config, "trip_time": result["trip_time"], "trip_detected": result["trip_detected"]}
@@ -207,7 +245,7 @@ def render_live(config, bundle):
     else:
         twin_config = {**config, "trip_time": None, "trip_detected": False}
         twin_state = build_machine_state(twin_config)
-        st.caption("Station ready. Start a test to play the Python test engine's event stream in the 3D model.")
+        st.caption("The virtual test station is ready.")
     show_digital_twin(twin_config, twin_state)
     st.markdown("#### Test controls")
     start, reset, spacer = st.columns([1.15, .75, 3])
@@ -220,7 +258,6 @@ def render_live(config, bundle):
         if st.button("Reset station", use_container_width=True, key="reset_test"):
             st.session_state.current_result = None
             st.rerun()
-    st.caption("Embedded-control demonstration (ESP32-S3 → relay → K1) remains a separate control layer. Current, waveform and trip calculations are virtual Python outputs.")
     if result:
         st.progress(1.0, text="Test sequence complete")
         m1,m2,m3,m4,m5=st.columns(5)
@@ -235,7 +272,7 @@ def render_live(config, bundle):
 
 
 def render_electrical(config, values, result):
-    section_heading("Electrical engineering analysis", "R–L series reference calculations and measured values from the Python virtual test engine.")
+    section_heading("Electrical analysis", "Calculated circuit values and measurements from the latest test.")
     measured = result or {}
     cols = st.columns(4)
     cols[0].metric("R", f"{config['resistance']:.4f} Ω")
@@ -296,7 +333,7 @@ def render_waveform(result, config):
 
 
 def render_ai(result, bundle, history):
-    section_heading("AI diagnostics · XGBoost", "XGBoost screens measured simulation features. It does not control an MCB or replace engineering assessment.")
+    section_heading("AI insights", "Review the model's assessment and confidence alongside the test result.")
     if bundle is None:
         st.error("XGBoost model is unavailable.")
         return
@@ -340,11 +377,11 @@ def render_ai(result, bundle, history):
                     st.bar_chart(comparison)
             except (TypeError, ValueError, json.JSONDecodeError):
                 st.caption("The earlier record has no saved class probabilities to compare.")
-    st.warning("AI screening is a statistical classifier trained on the included prototype dataset. It is not a certified trip curve evaluator, and it does not operate physical equipment.")
+    st.caption("AI insights are advisory and are shown separately from the engineering assessment.")
 
 
 def render_history(history):
-    section_heading("Test history", "Search and filter preserved legacy records alongside new append-only test records.")
+    section_heading("Test history", "Find and compare previous test results.")
     if not history:
         st.info("No test records found.")
         return
@@ -372,7 +409,7 @@ def render_history(history):
 
 
 def render_reports(result, config):
-    section_heading("Reports", "Generate a downloadable PDF from the current Python simulation result and diagnostic outputs.")
+    section_heading("Reports", "Create a PDF summary for the latest test.")
     if not result:
         st.info("Run a test first to generate its report.")
         return
@@ -389,44 +426,32 @@ init_state()
 style_page()
 bundle=load_ai_bundle()
 
-st.markdown("<div class='brand'><div><h1>⚡ MCB<span>-VISION</span></h1><p>Intelligent virtual MCB short-circuit test & analysis platform</p></div><div class='badge'>SOFTWARE PROTOTYPE · R–L MODEL</div></div>",unsafe_allow_html=True)
+latest_result = st.session_state.current_result
+header_status = "TEST COMPLETE" if latest_result else "READY"
+st.markdown(f"<div class='brand'><div><h1>MCB<span>-VISION</span></h1><p>Intelligent MCB testing platform</p></div><div class='badge'>{header_status}</div></div>",unsafe_allow_html=True)
 
-with st.sidebar:
-    st.markdown("### Test configuration")
-    rating=st.selectbox("MCB rated current (A)",RATINGS,index=RATINGS.index(16),format_func=lambda x:f"{x:g}")
-    mcb_type=st.selectbox("Characteristic",TYPES,index=1)
-    poles=st.selectbox("Number of poles",POLES,index=1)
-    voltage=st.selectbox("Test voltage (V)",[230,400],index=0)
-    frequency=st.selectbox("Frequency (Hz)",[50,60],index=0)
-    multiplier=st.selectbox("Test-current multiplier",[5,6,8,10,12],index=3)
-    resistance=st.number_input("Resistance R (Ω)",min_value=.01,max_value=10.0,value=.5,step=.01,format="%.2f")
-    inductance=st.number_input("Inductance L (H)",min_value=.0001,max_value=.1,value=.002,step=.0001,format="%.4f")
-    scenario=st.selectbox("Test scenario",SCENARIOS,index=0)
-    st.markdown("---")
-    st.caption(f"XGBoost: {'ONLINE' if bundle else 'OFFLINE'}")
-    st.caption("Python virtual engine is authoritative. No physical high-current output is controlled by this app.")
-
-config={"rating":rating,"mcb_type":mcb_type,"poles":poles,"voltage":voltage,"frequency":frequency,"multiplier":multiplier,"resistance":resistance,"inductance":inductance,"scenario":scenario}
+if hasattr(st, "segmented_control"):
+    nav = st.segmented_control("Main navigation", NAV_ITEMS, default="Overview", label_visibility="collapsed", key="header_navigation", width="stretch")
+else:
+    nav = st.radio("Main navigation", NAV_ITEMS, horizontal=True, label_visibility="collapsed", key="header_navigation")
+config=st.session_state.configuration.copy()
 values=engineering_metrics(config)
 history=load_history()
 result=st.session_state.current_result
-nav=st.sidebar.radio("Navigation",["System overview","MCB test configuration","Live testing & 3D twin","Electrical analysis","Waveform analysis","AI diagnostics","Test history","Reports"],label_visibility="collapsed")
 
-if nav=="System overview":
+if nav=="Overview":
     render_overview(history,result,bundle)
-elif nav=="MCB test configuration":
+elif nav=="Setup":
     render_configuration(config,values)
-elif nav=="Live testing & 3D twin":
+elif nav=="Live Test":
     render_live(config,bundle)
-elif nav=="Electrical analysis":
+elif nav=="Analysis":
     render_electrical(config,values,result)
-elif nav=="Waveform analysis":
+elif nav=="Waveform":
     render_waveform(result,config)
-elif nav=="AI diagnostics":
+elif nav=="AI Insights":
     render_ai(result,bundle,history)
-elif nav=="Test history":
+elif nav=="History":
     render_history(history)
 else:
     render_reports(result,config)
-
-st.markdown("<hr style='border-color:#263440;margin-top:28px'><div class='small-muted'>MCB-VISION is a software virtual prototype. Electrical values are simulated and do not represent a certified physical high-current test system. IEC workflow results are engineering-demo checks, not certification.</div>",unsafe_allow_html=True)
