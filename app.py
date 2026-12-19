@@ -346,20 +346,8 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-summary_html = "".join([
-    "<div class='summary-card'><span class='label'>MCB Rating</span><span class='value'>" + f"{rating} A" + "</span></div>",
-    "<div class='summary-card'><span class='label'>Characteristic</span><span class='value'>" + mcb_type + "</span></div>",
-    "<div class='summary-card'><span class='label'>Poles</span><span class='value'>" + poles + "</span></div>",
-    "<div class='summary-card'><span class='label'>Voltage</span><span class='value'>" + f"{voltage} V" + "</span></div>"
-])
-
-st.markdown(f"<div class='summary-row'>{summary_html}</div>", unsafe_allow_html=True)
-
-st.divider()
-
-
 # =========================================================
-# SIDEBAR — MCB CONFIGURATION
+# SIDEBAR â€” MCB CONFIGURATION
 # =========================================================
 
 st.sidebar.header("MCB Configuration")
@@ -393,6 +381,18 @@ voltage = st.sidebar.selectbox(
     "Test Voltage (V)",
     [230, 400]
 )
+
+
+summary_html = "".join([
+    "<div class='summary-card'><span class='label'>MCB Rating</span><span class='value'>" + f"{rating} A" + "</span></div>",
+    "<div class='summary-card'><span class='label'>Characteristic</span><span class='value'>" + mcb_type + "</span></div>",
+    "<div class='summary-card'><span class='label'>Poles</span><span class='value'>" + poles + "</span></div>",
+    "<div class='summary-card'><span class='label'>Voltage</span><span class='value'>" + f"{voltage} V" + "</span></div>"
+])
+
+st.markdown(f"<div class='summary-row'>{summary_html}</div>", unsafe_allow_html=True)
+
+st.divider()
 
 
 # =========================================================
