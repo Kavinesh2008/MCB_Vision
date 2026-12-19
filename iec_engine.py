@@ -5,13 +5,17 @@ class IECTestEngine:
         rating,
         test_current,
         trip_time,
-        i2t
+        i2t,
+        trip_detected=True,
+        simulation_result=None
     ):
 
         self.rating = rating
         self.test_current = test_current
         self.trip_time = trip_time
         self.i2t = i2t
+        self.trip_detected = trip_detected
+        self.simulation_result = simulation_result
 
 
     def evaluate_test(self):
@@ -46,7 +50,7 @@ class IECTestEngine:
         # RULE 2 — Trip detection
         # ------------------------------------------------
 
-        if self.trip_time > 0:
+        if self.trip_detected and self.trip_time > 0:
 
             results.append({
                 "parameter": "Trip Detection",
@@ -62,6 +66,15 @@ class IECTestEngine:
                 "status": "FAIL",
                 "value": self.trip_time,
                 "message": "Trip event not detected"
+            })
+
+        if self.simulation_result is not None:
+            status = "PASS" if self.simulation_result == "PASS" else "WARN" if self.simulation_result == "ABNORMAL" else "FAIL"
+            results.append({
+                "parameter": "Virtual response assessment",
+                "status": status,
+                "value": self.simulation_result,
+                "message": "Prototype rule result; not an IEC certification decision"
             })
 
 
@@ -93,7 +106,7 @@ class IECTestEngine:
         # ------------------------------------------------
 
         failed = any(
-            item["status"] == "FAIL"
+            item["status"] in {"FAIL", "WARN"}
             for item in results
         )
 

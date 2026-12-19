@@ -55,25 +55,7 @@ def generate_current_waveform(
     # --------------------------------
 
     elif scenario == "DELAYED TRIP":
-
-        current[time >= trip_time] = 0
-
         delayed_time = trip_time + 0.03
-
-        # Re-enable current until delayed trip
-        mask = (
-            (time >= trip_time) &
-            (time < delayed_time)
-        )
-
-        current[mask] = (
-            test_current
-            * np.sqrt(2)
-            * np.sin(
-                angular_frequency * time[mask]
-            )
-        )
-
         current[time >= delayed_time] = 0
 
 
